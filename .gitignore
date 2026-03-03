@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+*.log
+
+# Model weights
+*.pt
+
+# Runtime data
+data/*.db
+data/*.sqlite
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Editor
+.DS_Store
+.vscode/
+.idea/

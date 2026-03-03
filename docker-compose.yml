@@ -1,0 +1,12 @@
+services:
+  traffic-analytics:
+    build: .
+    container_name: traffic-analytics
+    env_file:
+      - .env
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ./data:/app/data
+      - ./assets:/app/assets
+    restart: unless-stopped
