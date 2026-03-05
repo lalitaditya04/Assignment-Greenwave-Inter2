@@ -1,4 +1,5 @@
 import json
+import time
 
 from app import create_app
 from app.database import MetricsStore
@@ -8,6 +9,7 @@ class FakeProcessor:
     def __init__(self):
         self.started = False
         self.stopped = False
+        self._conf = 0.4
 
     def start(self):
         self.started = True
@@ -35,9 +37,13 @@ class FakeProcessor:
         }
 
     def iter_mjpeg_frames(self):
-        frame = b"--frame\r\nContent-Type: image/jpeg\r\n\r\nabc\r\n"
-        while True:
-            yield frame
+        yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\nabc\r\n"
+
+    def get_confidence_threshold(self):
+        return self._conf
+
+    def set_confidence_threshold(self, threshold):
+        self._conf = max(0.05, min(0.95, float(threshold)))
 
 
 
@@ -99,7 +105,7 @@ def test_live_metrics_endpoint(tmp_path):
 def test_history_endpoint_returns_points(tmp_path):
     db = MetricsStore(tmp_path / "metrics.db")
     db.insert_minute_metric(
-        ts=1000.0,
+        ts=time.time(),
         flow_rate=7,
         congestion_level="LOW",
         density_avg=3.3,
@@ -186,7 +192,7 @@ def test_stream_endpoint_mjpeg_content_type(tmp_path):
 def test_export_csv_endpoint(tmp_path):
     db = MetricsStore(tmp_path / "metrics.db")
     db.insert_minute_metric(
-        ts=1200.0,
+        ts=time.time(),
         flow_rate=12,
         congestion_level="MEDIUM",
         density_avg=8.5,
@@ -209,3 +215,48 @@ def test_export_csv_endpoint(tmp_path):
     body = res.get_data(as_text=True)
     assert "flow_rate" in body
     assert "12" in body
+
+
+
+def test_get_settings_endpoint(tmp_path):
+    db = MetricsStore(tmp_path / "metrics.db")
+    app = create_app(
+        {
+            "TESTING": True,
+            "DB_INSTANCE": db,
+            "PROCESSOR_INSTANCE": FakeProcessor(),
+        }
+    )
+    client = app.test_client()
+
+    res = client.get("/api/settings")
+
+    assert res.status_code == 200
+    assert "confidence_threshold" in res.json
+    assert res.json["confidence_threshold"] == 0.4
+    assert "low_density_threshold" in res.json
+    assert "high_density_threshold" in res.json
+
+
+
+def test_post_settings_updates_confidence(tmp_path):
+    db = MetricsStore(tmp_path / "metrics.db")
+    processor = FakeProcessor()
+    app = create_app(
+        {
+            "TESTING": True,
+            "DB_INSTANCE": db,
+            "PROCESSOR_INSTANCE": processor,
+        }
+    )
+    client = app.test_client()
+
+    res = client.post(
+        "/api/settings",
+        json={"confidence_threshold": 0.65},
+    )
+
+    assert res.status_code == 200
+    assert res.json["ok"] is True
+    assert abs(res.json["confidence_threshold"] - 0.65) < 1e-6
+    assert abs(processor.get_confidence_threshold() - 0.65) < 1e-6

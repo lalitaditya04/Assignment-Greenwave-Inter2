@@ -1,135 +1,484 @@
-:root {
-  --bg: #eef4f7;
-  --card: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --border: #cbd5e1;
-  --low: #15803d;
-  --medium: #b45309;
-  --high: #b91c1c;
+/* ════════════════════════════════════════════════════════
+   GRADIENT BUTTON — CSS @property animation
+   (translated from GradientButton React component)
+   ════════════════════════════════════════════════════════ */
+
+@property --pos-x        { syntax: '<percentage>'; initial-value: 11.14%;    inherits: false; }
+@property --pos-y        { syntax: '<percentage>'; initial-value: 140%;      inherits: false; }
+@property --spread-x     { syntax: '<percentage>'; initial-value: 150%;      inherits: false; }
+@property --spread-y     { syntax: '<percentage>'; initial-value: 180.06%;   inherits: false; }
+@property --color-1      { syntax: '<color>';      initial-value: #000;      inherits: false; }
+@property --color-2      { syntax: '<color>';      initial-value: #08012c;   inherits: false; }
+@property --color-3      { syntax: '<color>';      initial-value: #4e1e40;   inherits: false; }
+@property --color-4      { syntax: '<color>';      initial-value: #70464e;   inherits: false; }
+@property --color-5      { syntax: '<color>';      initial-value: #88394c;   inherits: false; }
+@property --border-angle { syntax: '<angle>';      initial-value: 20deg;     inherits: true;  }
+@property --border-c1    { syntax: '<color>';      initial-value: hsla(340,75%,60%,0.2);  inherits: true; }
+@property --border-c2    { syntax: '<color>';      initial-value: hsla(340,75%,40%,0.75); inherits: true; }
+@property --stop-1       { syntax: '<percentage>'; initial-value: 37.35%;   inherits: false; }
+@property --stop-2       { syntax: '<percentage>'; initial-value: 61.36%;   inherits: false; }
+@property --stop-3       { syntax: '<percentage>'; initial-value: 78.42%;   inherits: false; }
+@property --stop-4       { syntax: '<percentage>'; initial-value: 89.52%;   inherits: false; }
+@property --stop-5       { syntax: '<percentage>'; initial-value: 100%;     inherits: false; }
+
+/* ── Gradient chip base (default — dark purple) ── */
+.g-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  cursor: default;
+  user-select: none;
+  white-space: nowrap;
+  background: radial-gradient(
+    var(--spread-x) var(--spread-y) at var(--pos-x) var(--pos-y),
+    var(--color-1) var(--stop-1),
+    var(--color-2) var(--stop-2),
+    var(--color-3) var(--stop-3),
+    var(--color-4) var(--stop-4),
+    var(--color-5) var(--stop-5)
+  );
+  transition:
+    --pos-x 0.5s, --pos-y 0.5s,
+    --spread-x 0.5s, --spread-y 0.5s,
+    --color-1 0.5s, --color-2 0.5s, --color-3 0.5s, --color-4 0.5s, --color-5 0.5s,
+    --border-angle 0.5s, --border-c1 0.5s, --border-c2 0.5s,
+    --stop-1 0.5s, --stop-2 0.5s, --stop-3 0.5s, --stop-4 0.5s, --stop-5 0.5s;
 }
 
-* {
-  box-sizing: border-box;
+/* animated border ring */
+.g-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(var(--border-angle), var(--border-c1), var(--border-c2));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask-composite: destination-out;
+  pointer-events: none;
 }
+
+/* default hover — warm crimson */
+.g-chip:hover {
+  --pos-x: 0%; --pos-y: 91.51%;
+  --spread-x: 120.24%; --spread-y: 103.18%;
+  --color-1: #c96287; --color-2: #c66c64;
+  --color-3: #cc7d23; --color-4: #37140a; --color-5: #000;
+  --border-angle: 190deg;
+  --border-c1: hsla(340,78%,90%,0.1);
+  --border-c2: hsla(340,75%,90%,0.6);
+  --stop-1: 0%; --stop-2: 8.8%; --stop-3: 21.44%; --stop-4: 71.34%; --stop-5: 85.76%;
+}
+
+/* variant — cool blue-green (for stat chips) */
+.g-chip--variant {
+  --color-1: #000022; --color-2: #1f3f6d;
+  --color-3: #469396; --color-4: #dff5d8; --color-5: #1e3a5f;
+  --border-angle: 200deg;
+  --border-c1: hsla(320,75%,90%,0.6);
+  --border-c2: hsla(320,50%,90%,0.15);
+}
+
+.g-chip--variant:hover {
+  --pos-x: 0%; --pos-y: 95.51%;
+  --spread-x: 110.24%; --spread-y: 110.2%;
+  --color-1: #000020; --color-2: #dff5d8;
+  --color-3: #469396; --color-4: #1f3f6d; --color-5: #000;
+  --border-angle: 210deg;
+  --border-c1: hsla(320,75%,90%,0.2);
+  --border-c2: hsla(320,50%,90%,0.75);
+  --stop-1: 0%; --stop-2: 10%; --stop-3: 35.44%; --stop-4: 71.34%; --stop-5: 90.76%;
+}
+
+/* warn chip */
+.g-chip--warn {
+  --color-1: #3b1500; --color-2: #7c3200;
+  --color-3: #c46200; --color-4: #92400e; --color-5: #1c0a00;
+  --border-c1: hsla(38,90%,60%,0.25);
+  --border-c2: hsla(38,90%,50%,0.7);
+}
+
+/* sub-labels inside variant chips */
+.g-chip__label { font-size: 0.7rem; color: #94a3b8; }
+.g-chip__val   { font-weight: 700; color: #f1f5f9; }
+
+/* status dot */
+.dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.dot--green { background: #22c55e; box-shadow: 0 0 6px #22c55e88; }
+.dot--red   { background: #ef4444; }
+
+
+/* ════════════════════════════════════════════════════════
+   DISPLAY CARD — panel styling
+   (translated from DisplayCards React component)
+   ════════════════════════════════════════════════════════ */
+
+:root {
+  --bg:      #0d1117;
+  --surface: #161b22;
+  --surface2:#1c2333;
+  --border:  rgba(255,255,255,0.08);
+  --border-h:rgba(255,255,255,0.18);
+  --text:    #e6edf3;
+  --muted:   #8b949e;
+  --accent:  #818cf8;
+  --amber:   #fbbf24;
+  --radius:  16px;
+  --shadow:  0 4px 20px rgba(0,0,0,0.4);
+  --low:    #22c55e;
+  --medium: #f59e0b;
+  --high:   #ef4444;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
-  margin: 0;
-  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
-  background: radial-gradient(circle at 15% 15%, #d9eef7 0%, #eef4f7 40%, #dce7ef 100%);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
   color: var(--text);
+  min-height: 100vh;
 }
 
-.page {
-  padding: 20px;
-}
-
-.header h1 {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
-}
-
-.status-row {
+/* ── Top bar ─────────────────────────────────────── */
+.topbar {
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 0.9rem;
-  color: var(--muted);
+  padding: 14px 24px;
+  background: linear-gradient(135deg, #020817 0%, #0d1b36 100%);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
 }
 
-.grid {
-  margin-top: 18px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(260px, 1fr));
-  gap: 16px;
+.topbar__brand { display: flex; align-items: center; gap: 12px; }
+.topbar__icon  { font-size: 1.8rem; }
+.topbar__title { font-size: 1.2rem; font-weight: 800; color: #f0f6ff; letter-spacing: -0.3px; }
+.topbar__sub   { font-size: 0.75rem; color: #64748b; margin-top: 1px; }
+.topbar__chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+
+/* ── DC card (DisplayCard-inspired) ─────────────── */
+/*
+   Each panel is the "DisplayCard" translated to Vue.
+   - Dark glass surface  (bg-muted/70 backdrop-blur-sm)
+   - 2px border          (border-2)
+   - Skewed hover lift   (-skew-y-[8deg] analogue)
+   - Right-side gradient fade (::after)
+   - Hover: border brightens, card lifts & slightly skews
+*/
+
+.dc-card {
+  position: relative;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.23,1,0.32,1),
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+  box-shadow: var(--shadow);
+  /* right-side gradient fade — from DisplayCard's ::after */
 }
 
-.panel {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+/* gradient fade on right edge (DisplayCard after pseudo) */
+.dc-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(to left, var(--bg) 0%, transparent 100%);
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+  border-radius: inherit;
+  z-index: 1;
 }
 
-.panel h2 {
-  margin: 0 0 12px;
-  font-size: 1.1rem;
+/* hover: lift + tiny counter-skew (DisplayCard hover:-translate-y-10) */
+.dc-card:hover {
+  transform: translateY(-8px) skewY(-0.6deg);
+  border-color: var(--border-h);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.5),
+    0 0 0 1px rgba(129,140,248,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.06);
 }
 
-.stream {
-  width: 100%;
-  height: auto;
-  max-height: 320px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  object-fit: cover;
-  background: #111827;
-}
+/* on hover: fade out the right gradient overlay so content stays crisp */
+.dc-card:hover::after { opacity: 0.1; }
 
-.overlay {
-  margin-top: 8px;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-
-.metrics p {
-  margin: 8px 0;
-}
-
-.badge {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: white;
-  font-size: 0.8rem;
-}
-
-.badge.low {
-  background: var(--low);
-}
-
-.badge.medium {
-  background: var(--medium);
-}
-
-.badge.high {
-  background: var(--high);
-}
-
-.warning {
-  color: #b45309;
-}
-
-.history .chart-wrap {
-  height: 260px;
-}
-
-.alerts ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.alerts li {
+/* inner wrapper so content sits above the ::after overlay */
+.dc-card__inner {
+  position: relative;
+  z-index: 2;
+  padding: 18px 20px 20px;
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+/* subtle top-edge shimmer line */
+.dc-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(129,140,248,0.4), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  z-index: 3;
+}
+.dc-card:hover::before { opacity: 1; }
+
+
+/* ── Grid ───────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  padding: 22px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+
+/* ── Card head ──────────────────────────────────── */
+.card__head {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px dashed var(--border);
-  font-size: 0.88rem;
 }
 
-.count {
+.card__title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.2px;
+}
+
+
+/* ── Tags ───────────────────────────────────────── */
+.tag {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.tag--green {
+  color: #4ade80;
+  background: rgba(74,222,128,0.08);
+  border-color: rgba(74,222,128,0.25);
+}
+
+
+/* ── Badge ──────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.badge--low    { background: rgba(34,197,94,0.15);  color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.badge--medium { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+.badge--high   { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.badge--pill   { font-size: 0.72rem; }
+
+
+/* ── Live Feed ──────────────────────────────────── */
+.feed-wrap {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #020817;
+  border: 1px solid var(--border);
+}
+
+.feed-img {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  object-fit: cover;
+  display: block;
+}
+
+.feed-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.75));
+  padding: 10px 14px;
+  display: flex;
+  gap: 16px;
   font-size: 0.8rem;
+  color: #e2e8f0;
+  font-weight: 500;
+}
+
+
+/* ── Live Metrics ───────────────────────────────── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric-tile {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.metric-tile:hover {
+  border-color: rgba(129,140,248,0.35);
+  background: rgba(129,140,248,0.06);
+}
+
+.metric-tile__num {
+  font-size: 2.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: -2px;
+}
+
+.metric-tile__label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.metric-row__label { font-size: 0.82rem; color: var(--muted); }
+.metric-row__val   { font-size: 0.9rem;  font-weight: 600; color: var(--text); }
+
+
+/* ── Slider ─────────────────────────────────────── */
+.slider-block {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-block__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.slider-block__val { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+
+.slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 4px;
+}
+
+.slider-block__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
   color: var(--muted);
 }
 
-@media (max-width: 960px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+
+/* ── Chart ──────────────────────────────────────── */
+.chart-wrap {
+  height: 260px;
+  position: relative;
 }
+
+
+/* ── Alerts ─────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 32px 0;
+}
+
+.alert-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.alert-list::-webkit-scrollbar { width: 3px; }
+.alert-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.alert-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: rgba(239,68,68,0.06);
+  border: 1px solid rgba(239,68,68,0.2);
+  border-left: 3px solid #ef4444;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.alert-item:hover {
+  background: rgba(239,68,68,0.11);
+  border-color: rgba(239,68,68,0.35);
+}
+
+.alert-item__left  { display: flex; align-items: center; gap: 8px; }
+.alert-item__icon  { font-size: 0.85rem; }
+.alert-item__level { font-weight: 700; color: #f87171; }
+.alert-item__right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.alert-item__peak  { font-weight: 600; color: var(--text); }
+.alert-item__time  { color: var(--muted); font-size: 0.72rem; }
